@@ -1,6 +1,6 @@
 # KaraVan Kontrol Paneli · Kullanım Kılavuzu
 
-**Kart yazılımı sürüm 1.4 · Android uygulaması sürüm 1.5**
+**Kart yazılımı sürüm 1.5 · Android uygulaması sürüm 1.5**
 
 KaraVan, karavanınızdaki Webasto ısıtıcıyı otomatik çalıştıran ve gaz, duman ve hırsız alarmlarını izleyen bir kontrol kartıdır. Kart kendi Wi-Fi ağını yayınlar. Telefonunuzu bu ağa bağlayıp tarayıcıdan ya da KaraVan uygulamasından kontrol edersiniz. İnternet gerekmez.
 
@@ -66,6 +66,15 @@ Webasto düğmesi her basışta aç/kapa yaptığı için kart, Webasto'nun ger�
 | Durumda | Webasto'nun bu durumda ne kadar süredir olduğu |
 | Soğutma kilidi | Webasto durduktan sonra yeniden başlatılmadan önce kalan bekleme süresi |
 | Son 2 saat | İç ortam (mavi) ve Webasto çıkışı (turuncu) sıcaklık grafiği; kesik çizgi hedef |
+
+### Gaz ve duman ikazında Webasto
+
+Gaz ya da duman ikazı başlayınca kart ısıtmayı kapatır ve Webasto'yu güvenli şekilde durdurur:
+
+- **Webasto çalışıyorsa:** En kısa çalışma süresi beklenmeden hemen durdurma komutu gider. Webasto yakıtı keser, fanıyla soğuyup durur.
+- **Webasto başlıyorsa ya da kart durumunu henüz anlamadıysa:** Kart düğmeye basmaz, bekler. Webasto'nun çalıştığı anlaşılınca (çıkış en az 3 °C ısınınca ya da eğilim çalıştığını gösterince) hemen durdurur. Webasto hiç yanmadıysa dokunmaz ve yeniden başlatmayı denemez.
+- **İkaz sürerken** (duman dedektörü sıfırlanırken de) Webasto başlatılmaz.
+- **İkaz bitince ısıtma kapalı kalır.** Webasto'yu panelden ya da alarm anahtarıyla bilerek yeniden açmanız gerekir.
 
 ### Wi-Fi olmadan ısıtmayı açıp kapatmak
 
@@ -460,4 +469,4 @@ Bildirim çubuğunda ayrıca küçük, sessiz bir **"KaraVan izleniyor"** bildir
 
 ---
 
-*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.4.0*
+*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.5.0*
