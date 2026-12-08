@@ -25,4 +25,4 @@ Uygulama bu depoya `KaraVanApp.zip` yüklendiğinde GitHub tarafından otomatik 
 İlk girişte giriş şifresini ve Wi-Fi şifresini değiştirin.
 
 ---
-Kart yazılımı 1.6.1 · Uygulama 1.6
+Kart yazılımı 1.6.2 · Uygulama 1.6

@@ -1,6 +1,6 @@
 # KaraVan Kontrol Paneli · Kullanım Kılavuzu
 
-**Kart yazılımı sürüm 1.6.1 · Android uygulaması sürüm 1.6**
+**Kart yazılımı sürüm 1.6.2 · Android uygulaması sürüm 1.6**
 
 KaraVan, karavanınızdaki Webasto ısıtıcıyı otomatik çalıştıran ve gaz, duman ve hırsız alarmlarını izleyen bir kontrol kartıdır. Kart kendi Wi-Fi ağını yayınlar. Telefonunuzu bu ağa bağlayıp tarayıcıdan ya da KaraVan uygulamasından kontrol edersiniz. İnternet gerekmez.
 
@@ -198,16 +198,16 @@ Bir ikaz oluşunca ekranda ne yapmanız gerektiğini anlatan bir pencere açıl�
 - **Sesi sustur:** Kartın buzzer'ını bu ikaz için susturur. Yeni bir ikaz gelirse ses yeniden çalar.
 - **Pencereyi kapat:** Pencereyi kapatır. Aynı ikaz için pencere tekrar açılmaz, ama ekranın üstündeki kırmızı şerit ikaz bitene kadar kalır.
 
-Kartın buzzer'ı çaldığı her ikazda **gaz dedektörünün kendi sireni de** aynı anda çalar (gaz ikazında dedektör zaten kendisi öter). Sesi susturmak ikisini birden susturur.
+Kartın buzzer'ı çaldığı her ikazda **gaz dedektörünün kendi sireni de** aynı anda çalar (gaz ikazında dedektör zaten kendisi öter). **Röle 4 (ikaz çıkışı)** de her ikazda buzzer'la birlikte çeker; buraya harici bir siren, korna ya da ikaz lambası bağlanabilir. Sesi susturmak hepsini birden susturur.
 
 | İkaz | Kartın sesi |
 | --- | --- |
-| Gaz, duman, hırsız | Sürekli kesik siren; gaz dedektörünün sireni de sürekli çalar |
-| Webasto arızası | İkaz başlarken 3 kısa bip, sonra 30 saniyede bir 3 kısa bip; gaz dedektörü bip'lerle birlikte öter |
-| Sensör okunamıyor | İkaz başlarken çift bip, sonra 30 saniyede bir çift bip; gaz dedektörü bip'lerle birlikte öter |
+| Gaz, duman, hırsız | Sürekli kesik siren; gaz dedektörünün sireni de sürekli çalar; röle 4 sürekli çekili |
+| Webasto arızası | İkaz başlarken 3 kısa bip, sonra 30 saniyede bir 3 kısa bip; gaz dedektörü ve röle 4 bip'lerle birlikte |
+| Sensör okunamıyor | İkaz başlarken çift bip, sonra 30 saniyede bir çift bip; gaz dedektörü ve röle 4 bip'lerle birlikte |
 | Alarm anahtarıyla ısıtma açıldı / kapandı | 2 uzun bip / 1 uzun bip (yalnız kart buzzer'ı) |
 
-> Gaz dedektörünün sireni çalarken kart gaz sensörünü okuyamaz (siren, dedektörün kontağını da kapatır). Bu yüzden duman veya hırsız sireni sürerken kart her dakika sireni 5 saniye durdurup gaz sensörünü kontrol eder. O sırada gerçek bir gaz kaçağı başlarsa en geç yaklaşık 1 dakika içinde gaz ikazı da verilir. Giriş süresi bip'leri yalnız kart buzzer'ından çalar.
+> Gaz dedektörünün sireni çalarken kart gaz sensörünü okuyamaz (siren, dedektörün kontağını da kapatır). Bu yüzden duman veya hırsız sireni sürerken kart her dakika sireni 5 saniye durdurup gaz sensörünü kontrol eder. O sırada gerçek bir gaz kaçağı başlarsa en geç yaklaşık 1 dakika içinde gaz ikazı da verilir. Röle 4 bu kontrol aralarında susmaz. Giriş süresi bip'leri yalnız kart buzzer'ından çalar (röle 1 ve röle 4 çalışmaz).
 | Hırsız alarmı giriş süresi | Saniyede bir bip, son 10 saniyede hızlı bip |
 
 ### Duman dedektörünü sıfırlama
@@ -368,7 +368,7 @@ Ayar ölçülen değere göre kısa kalıyorsa altında öneri satırı çıkar.
 - **Servis:**
     - En üstte **Webasto yakıt pompası** satırı OPTO2 girişini gösterir: yakıt veriliyorsa yeşil ve dakikadaki darbe sayısı, yoksa gri ve son yakıtın ne kadar önce görüldüğü. Kablo bağlantısını denetlemek için kullanın.
     - Dört rölenin ne işe yaradığı ve anlık durumu renkli olarak görünür: yeşil = normal / açık, sarı = geçici işlem (duman beslemesi kesik, Webasto düğmesine basılıyor), kırmızı = siren çalıyor, gri = boşta.
-    - Yedek röle (Röle 4) yanındaki düğmeyle açılıp kapatılır; buzzer buradan denenebilir.
+    - İkaz çıkışı (Röle 4) yanındaki düğmeyle elle açılıp kapatılabilir; bağladığınız siren ya da lambayı denemek içindir. Elle açıkken ikaz bitse de açık kalır; düğmeyle kapatın. Buzzer da buradan denenebilir.
 - **Sistem:**
     - Yazılım sürümünü, çalışma süresini ve bellek durumunu gösterir.
     - **Çıkış yap** ve **Yeniden başlat** düğmeleri buradadır. Yeniden başlayan kart ısıtmayı son durumuyla (açık/kapalı) sürdürür.
@@ -465,7 +465,7 @@ Bildirim çubuğunda ayrıca küçük, sessiz bir **"KaraVan izleniyor"** bildir
 | Röle 1 | Gaz dedektörüne ikaz sinyali; tüm ikazlarda dedektörün sireni kart buzzer'ıyla birlikte çalar |
 | Röle 2 | Duman dedektörü beslemesi (NC kontak; çekince besleme kesilir, sıfırlama) |
 | Röle 3 | Webasto düğmesi (1 sn basma) |
-| Röle 4 | Yedek (Ayarlar > Servis'ten açılıp kapatılır) |
+| Röle 4 | İkaz çıkışı: tüm ikazlarda kart buzzer'ıyla birlikte çeker (siren ikazlarında sürekli, uyarılarda bip'lerle). Ayarlar > Servis'ten elle denenebilir |
 | Giriş 1 | Gaz dedektörü alarm kontağı |
 | Giriş 2 | Kapı manyetik anahtarı |
 | Giriş 3 | Hareket sensörü (PIR) |
@@ -477,4 +477,4 @@ Bildirim çubuğunda ayrıca küçük, sessiz bir **"KaraVan izleniyor"** bildir
 
 ---
 
-*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.6.1*
+*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.6.2*
