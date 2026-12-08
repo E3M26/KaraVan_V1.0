@@ -1,6 +1,6 @@
 # KaraVan Kontrol Paneli · Kullanım Kılavuzu
 
-**Kart yazılımı sürüm 1.5 · Android uygulaması sürüm 1.5**
+**Kart yazılımı sürüm 1.6.1 · Android uygulaması sürüm 1.6**
 
 KaraVan, karavanınızdaki Webasto ısıtıcıyı otomatik çalıştıran ve gaz, duman ve hırsız alarmlarını izleyen bir kontrol kartıdır. Kart kendi Wi-Fi ağını yayınlar. Telefonunuzu bu ağa bağlayıp tarayıcıdan ya da KaraVan uygulamasından kontrol edersiniz. İnternet gerekmez.
 
@@ -50,10 +50,12 @@ Ekranın altında dört sekme vardır: **Isıtma**, **Güvenlik**, **Olaylar** v
 
 Kart iç ortam sıcaklığını ölçer. Sıcaklık hedefin altına düşünce Webasto'yu başlatır, hedefin üstüne çıkınca durdurur. Bunun için Webasto'nun düğmesine 1 saniye basar.
 
-Webasto düğmesi her basışta aç/kapa yaptığı için kart, Webasto'nun gerçekten çalışıp çalışmadığını **Webasto çıkışındaki ikinci sensörle** kontrol eder:
+Webasto düğmesi her basışta aç/kapa yaptığı için kart, Webasto'nun gerçekten çalışıp çalışmadığını **yakıt pompasının sinyalinden** anlar. Yakıt pompasının (ya da valfinin) kablosu kartın **OPTO2** girişine bağlıdır:
 
-- Çıkış ısınıyorsa Webasto çalışıyordur.
-- Çıkış soğuyorsa Webasto durmuştur.
+- Yakıt veriliyorsa Webasto çalışıyordur.
+- Yakıt kesildiyse Webasto durmuştur.
+
+Başlatma komutundan sonra Webasto önce fanını ve kızdırma bujisini çalıştırır, yakıtı bir süre sonra vermeye başlar. Bu yüzden durum önce **Başlıyor** olur, yakıt gelince **Çalışıyor**a geçer. Durdurmada yakıt hemen kesilir; fan bir süre daha dönüp yanma odasını soğutur, bu normaldir.
 
 **Ekrandaki bölümler:**
 
@@ -62,17 +64,19 @@ Webasto düğmesi her basışta aç/kapa yaptığı için kart, Webasto'nun ger�
 | İç ortam | Karavanın içindeki sıcaklık ve nem; Webasto'nun durumu ve kısa açıklaması |
 | Isıtma açık / kapalı | Otomatik ısıtmayı açar ya da kapatır. Kapalıyken Webasto hiç başlatılmaz |
 | Hedef sıcaklık | **−** / **+** ile istediğiniz sıcaklık (5–30 °C). Altındaki satır Webasto'nun hangi sıcaklıkta açılıp kapanacağını gösterir |
-| Webasto çıkışı | Webasto üfleme ağzındaki sıcaklık |
+| Yakıt | Yakıt pompası sinyali: **Var** (dakikadaki darbe sayısıyla) ya da **Yok** |
 | Durumda | Webasto'nun bu durumda ne kadar süredir olduğu |
 | Soğutma kilidi | Webasto durduktan sonra yeniden başlatılmadan önce kalan bekleme süresi |
-| Son 2 saat | İç ortam (mavi) ve Webasto çıkışı (turuncu) sıcaklık grafiği; kesik çizgi hedef |
+| Son 2 saat | İç ortam sıcaklığı (mavi); kesik çizgi hedef, turuncu alanlar Webasto'nun çalıştığı (yakıt verilen) süreler |
 
 ### Gaz ve duman ikazında Webasto
 
 Gaz ya da duman ikazı başlayınca kart ısıtmayı kapatır ve Webasto'yu güvenli şekilde durdurur:
 
 - **Webasto çalışıyorsa:** En kısa çalışma süresi beklenmeden hemen durdurma komutu gider. Webasto yakıtı keser, fanıyla soğuyup durur.
-- **Webasto başlıyorsa ya da kart durumunu henüz anlamadıysa:** Kart düğmeye basmaz, bekler. Webasto'nun çalıştığı anlaşılınca (çıkış en az 3 °C ısınınca ya da eğilim çalıştığını gösterince) hemen durdurur. Webasto hiç yanmadıysa dokunmaz ve yeniden başlatmayı denemez.
+- **Webasto başlıyorsa (fan ve kızdırma çalışıyor, yakıt henüz yok):** Kart düğmeye basmaz, bekler; yarım kalmış bir başlatmaya basmak Webasto'yu karıştırır. Yakıt verilmeye başladığı anda durdurma komutu gönderir. Yakıt hiç gelmezse dokunmaz ve yeniden başlatmayı denemez.
+- **Webasto kendi düğmesinden ya da kumandasından açıldıysa** da yakıt sinyali görüldüğü için durdurulur.
+- **Webasto arıza durumundaysa** ve yakıt veriliyorsa kart bir kez daha durdurmayı dener.
 - **İkaz sürerken** (duman dedektörü sıfırlanırken de) Webasto başlatılmaz.
 - **İkaz bitince ısıtma kapalı kalır.** Webasto'yu panelden ya da alarm anahtarıyla bilerek yeniden açmanız gerekir.
 
@@ -92,7 +96,7 @@ Telefonla karta bağlanılamıyorsa ısıtma, kapının yanındaki **alarm anaht
 
 **Örnek:** Hedef 21,5 °C ve açma-kapama aralığı ±1 °C ise, Webasto ortam 20,5 °C'ye düşünce başlar, 22,5 °C'ye çıkınca durur.
 
-> **Açılış tespiti:** Kart açılınca Webasto'nun çalışıp çalışmadığını çıkış sıcaklığından anlar. Çıkış iç ortama yakınsa (Webasto kapalı) yaklaşık **30 saniyede**, belirgin ısınıyorsa yine kısa sürede karar verir. Çıkış sıcaksa en fazla 2 dakika izler: yeni kapanmış, hâlâ sıcak bir Webasto'yu çalışıyor sanmamak için. Emin olamazsa Webasto'yu kapalı kabul eder; yanılmışsa ilk başlatmada kendini düzeltir.
+> **Açılış tespiti:** Kart açılınca yakıt sinyalini dinler. Yakıt veriliyorsa Webasto'yu hemen **çalışıyor** kabul eder; **15 saniye** içinde yakıt darbesi gelmezse **kapalı** kabul eder (süre Ayarlar'dan değişir).
 >
 > **Kart son komutu hatırlar.** Isıtmayı açtıysanız elektrik kesilip gelse de ısıtma açık devam eder; kapattıysanız kapalı kalır. Kart önce Webasto'nun o anki durumunu anlar, sonra termostat kaldığı yerden çalışır.
 
@@ -104,46 +108,36 @@ Telefonla karta bağlanılamıyorsa ısıtma, kapının yanındaki **alarm anaht
 <tr>
 <td align="center"><img src="kilavuz/04_isitma_basliyor.png" width="200"><br><b>Başlıyor</b></td>
 <td align="center"><img src="kilavuz/05_isitma_duruyor.png" width="200"><br><b>Duruyor</b></td>
-<td align="center"><img src="kilavuz/27_isitma_kontrol.png" width="200"><br><b>Kontrol ediliyor</b></td>
 <td align="center"><img src="kilavuz/07_isitma_ariza.png" width="200"><br><b>Arıza</b></td>
 </tr>
 </table>
 
 | Durum | Anlamı |
 | --- | --- |
-| **Kapalı** | Webasto çalışmıyor |
-| **Başlıyor** | Başlatma komutu gönderildi. Kart çıkışın ısınmasını bekliyor; çubuk ısınmanın ne kadarının tamamlandığını ve kalan süreyi gösterir |
-| **Çalışıyor** | Çıkış ısındı, Webasto çalışıyor |
-| **Duruyor** | Durdurma komutu gönderildi. Kart çıkışın soğumasını bekliyor; çubuk soğuma ilerlemesini gösterir |
-| **Kontrol ediliyor** | İkinci kontrol: kart Webasto'ya hiç komut göndermeden çıkış sıcaklığının gidişatını izliyor (aşağıya bakın) |
-| **Arıza** | İki kontrolde de Webasto'nun beklendiği gibi başlamadığı ya da durmadığı kesinleşti. Otomatik kontrol durur |
-| **Bekleniyor** | Kart yeni açıldı, sensörler okunuyor |
+| **Kapalı** | Webasto'ya yakıt verilmiyor |
+| **Başlıyor** | Başlatma komutu gönderildi. Fan ve kızdırma çalışıyor, kart yakıtın gelmesini bekliyor; çubuk kalan bekleme süresini gösterir |
+| **Çalışıyor** | Yakıt veriliyor, Webasto yanıyor |
+| **Duruyor** | Durdurma komutu gönderildi. Kart yakıtın kesilmesini bekliyor |
+| **Arıza** | Webasto beklendiği gibi başlamadı, durmadı ya da sık sık kendiliğinden durdu. Otomatik kontrol durur |
+| **Bekleniyor** | Kart yeni açıldı ya da arıza silindi; yakıt sinyali dinleniyor |
 
-Kart Webasto'yu iki aşamada kontrol eder. Arıza ancak iki kontrol de aynı sonucu verirse gösterilir.
+**Başlatma:** Kart düğmeye basar ve yakıtın **3 dakika** içinde verilmeye başlamasını bekler. Yakıt gelmezse bir kez daha başlatmayı dener; ikinci denemede de gelmezse **Arıza: başlamadı**. Webasto arızadan sonra geç de olsa yakıt almaya başlarsa arıza kendiliğinden kalkar.
 
-**1. kontrol (esas kontrol):**
+**Durdurma:** Kart düğmeye basar ve yakıtın **1 dakika** içinde kesilmesini bekler. Kesilmezse Webasto'nun hâlâ çalıştığı kesindir; kart bir kez daha düğmeye basar. Yine kesilmezse **Arıza: kapanmadı** (örneğin röle ya da düğme kablosu arızası). Yakıt sonradan kesilirse arıza kendiliğinden kalkar.
 
-- **Başlatma:** Kart düğmeye basar ve çıkışın 5 dakika içinde 10 °C ısınmasını bekler. En az 3 °C ısındıysa da Webasto çalışıyor kabul edilir.
-- **Durdurma:** Kart düğmeye basar ve çıkışın 5 dakika içinde en yüksek değerinden 3 °C soğumasını bekler. Webasto'nun fanı durduktan sonra bir süre ılık hava üflediği için süre sonunda en az 1 °C soğuma da yeterli sayılır.
+**Kendiliğinden durma:** Webasto çalışırken kart komut vermeden yakıt kesilirse Webasto kendisi durmuştur (alev sönmesi, düşük akü voltajı, Webasto'nun kendi korumaları ya da kendi düğmesinden kapatılması). Kart durumu **Kapalı** yapar, soğutma kilidi dolunca gerekirse yeniden başlatır. Isıtma açıkken bu **1 saat içinde 3 kez** olursa Webasto'yu sürekli yeniden başlatmamak için **Arıza: sık sık kendiliğinden duruyor** verilir.
 
-**2. kontrol (arızadan emin olmak için):** 1. kontrol tutmazsa kart hemen arıza vermez, durumu **Kontrol ediliyor** olur. Kart bu sırada Webasto'ya **hiçbir komut göndermez**; 3 dakika boyunca çıkış sıcaklığının eğimine (yükseliyor mu, düşüyor mu) ve iç ortamdan ne kadar sıcak olduğuna bakar. Bu 3 dakikalık izlemeye bir **kontrol turu** denir. Fabrika ayarı 1 turdur; sonuç kararsız kalırsa kaç tur daha izleneceği [Ayarlar > Isıtma](#isıtma)'dan 1–3 arası seçilebilir.
+**Webasto dışarıdan açılırsa:** Isıtma kapalıyken Webasto kendi düğmesinden ya da kumandasından çalıştırılırsa kart yakıt sinyalinden bunu görür, durumu **Çalışıyor** yapar ama dokunmaz (gaz/duman ikazı hariç).
 
-| Ne doğrulanıyordu | Çıkış yükseliyor ya da sıcak ve sabit | Çıkış düşüyor ya da iç ortama yakın |
-| --- | --- | --- |
-| Başlatma | Webasto çalışıyor kabul edilir, arıza yok | Webasto başlamamış: kart bir kez daha başlatmayı dener; ikinci denemede de iki kontrol tutmazsa **Arıza: başlamadı** |
-| Durdurma | Webasto durmamış: **Arıza: kapanmadı**. Webasto'yu yanlışlıkla yeniden çalıştırmamak için kart ikinci kez düğmeye **basmaz** | Webasto durmuş kabul edilir, arıza yok. Çıkış hâlâ çok sıcaksa düşüşün hızlı olması gerekir; yavaş düşüş, gücünü azaltmış ama çalışan bir Webasto da olabilir |
+**Yakıt pompası darbeleri:** Webasto'nun dozaj pompası yakıtı kısa darbelerle verir (düşük güçte darbeler seyrekleşir). Kart son darbeden sonra **10 saniye** geçmeden yakıtı "kesildi" saymaz. Tek bir parazit darbesi yakıt sayılmaz; art arda en az iki darbe ya da sürekli sinyal gerekir ve yakıt **5 saniye** kesintisiz sürünce Webasto "çalıştı" sayılır. Bu değerlerin hepsi [Ayarlar > Isıtma](#isıtma)'dan değiştirilebilir; orada sahada ölçülen süreler de görünür.
 
-Eğilime bakmak, sensör Webasto ağzından uzakta olduğunda ve kapı açılıp iç ortam birden soğuduğunda da doğru karar verir. Çünkü karar, Webasto çıkışındaki sıcaklığın kendi gidişatına göre verilir; iç ortamdaki ani değişimler sonucu değiştirmez. Webasto çalıştığı hâlde dış hava çok soğuk olduğu için karavan hedefe ulaşamıyorsa, bu arıza sayılmaz; Webasto çalışmaya devam eder.
-
-Bu yüzden gerçek bir arızanın ekrana gelmesi biraz daha uzun sürer. 1 turla: başlamayan bir Webasto için yaklaşık 16 dakika, durmayan bir Webasto için yaklaşık 8 dakika. Her ek tur bu süreleri en fazla 3 dakika (başlatmada 6 dakika) uzatır.
-
-Bu süreleri ve sıcaklık farklarını [Ayarlar > Isıtma](#isıtma)'dan değiştirebilirsiniz.
+Bu süreleri [Ayarlar > Isıtma](#isıtma)'dan değiştirebilirsiniz.
 
 **Arıza olduğunda:**
 
-1. Webasto'yu kontrol edin: yakıt, sigorta, Webasto'nun kendi arıza kodu.
-2. Webasto'nun gerçekte açık mı kapalı mı olduğuna bakın.
-3. Ekrandaki **Arızayı sil** düğmesine basın. Kart Webasto'nun o an çalışıp çalışmadığını çıkış sıcaklığının gidişatından anlar (aşağıdaki açılış tespitiyle aynı), sonra otomatik kontrole döner.
+1. Webasto'yu kontrol edin: yakıt, sigorta, akü voltajı, Webasto'nun kendi arıza kodu.
+2. [Ayarlar > Servis](#bağlı-cihazlar-servis-sistem)'teki **Webasto yakıt pompası** satırından yakıt sinyalinin gelip gelmediğine bakın.
+3. Ekrandaki **Arızayı sil** düğmesine basın. Kart Webasto'nun o an çalışıp çalışmadığını yakıt sinyalinden anlar, sonra otomatik kontrole döner.
 
 **Koruma süreleri:**
 
@@ -280,17 +274,28 @@ Sayısal ayarlar **−** / **+** düğmeleriyle değiştirilir. Basılı tutarsa
 | Açma-kapama aralığı | Hedefin bu kadar altında başlar, bu kadar üstünde durur | 0,3–5 °C | 1 °C |
 | En kısa çalışma | Webasto başlayınca en az bu kadar çalışır | 0–30 dk | 10 dk |
 | Soğutma kilidi | Webasto durduktan sonra bu süre dolmadan yeniden başlatılmaz | 0–15 dk | 3 dk |
-| *Webasto'nun çalıştığını anlama:* Bekleme süresi | Başlatmadan sonra çıkışın ısınması için beklenen süre | 1–20 dk | 5 dk |
-| *Webasto'nun çalıştığını anlama:* Beklenen ısınma | Bu kadar ısınırsa Webasto çalışıyor sayılır | 2–30 °C | 10 °C |
-| *Webasto'nun durduğunu anlama:* Bekleme süresi | Durdurmadan sonra çıkışın soğuması için beklenen süre | 1–20 dk | 5 dk |
-| *Webasto'nun durduğunu anlama:* Beklenen soğuma | Çıkış en yüksek değerinden bu kadar düşerse Webasto durmuş sayılır | 1–15 °C | 3 °C |
-| *İkinci kontrol:* Kontrol turu | İlk kontrol tutmazsa çıkış eğilimi 3 dk izlenir; sonuç kararsızsa bu sayıya kadar 3'er dk daha. Sensör Webasto'dan uzaksa 2–3 seçin | 1–3 tur | 1 tur |
+| *Çalıştığını anlama:* Yakıt bekleme süresi | Başlatmadan sonra yakıtın gelmesi için beklenen süre | 1–10 dk | 3 dk |
+| *Çalıştığını anlama:* Çalıştı onay süresi | Yakıt bu kadar kesintisiz sürünce Webasto çalıştı sayılır (0 = hemen) | 0–60 sn | 5 sn |
+| *Çalıştığını anlama:* En az darbe sayısı | Yakıt var sayılması için art arda gelmesi gereken pompa darbesi | 1–10 | 2 |
+| *Durduğunu anlama:* Durdu sayılma süresi | Son yakıt darbesinden sonra bu kadar darbe gelmezse yakıt kesildi sayılır | 2–60 sn | 10 sn |
+| *Durduğunu anlama:* Yakıt kesilme süresi | Durdurmadan sonra yakıtın kesilmesi için beklenen süre | 0,5–5 dk | 1 dk |
+| *Açılış tespiti:* Açılışta dinleme süresi | Kart açılınca / arıza silinince yakıt sinyali bu kadar dinlenir | 5–120 sn | 15 sn |
 
-> Webasto çalıştığı hâlde sık sık **Arıza** görüyorsanız:
-> - Arıza başlatmada oluyorsa "Beklenen ısınma"yı azaltın ya da "Bekleme süresi"ni uzatın.
-> - Arıza durdurmada oluyorsa "Beklenen soğuma"yı azaltın.
->
-> Çıkış sensörü Webasto ağzından uzaktaysa küçük değerler daha uygundur.
+<img src="kilavuz/27_ayar_heat_olcum.png" width="260" align="right">
+
+**Sahada ölçülen değerler:** Ayarların altında kartın son ölçümleri görünür: yakıt sinyali şu an, başlatmada yakıtın kaç saniyede geldiği, durdurmada kaç saniyede kesildiği ve Webasto çalışırken iki pompa darbesi arasındaki en uzun boşluk. Webasto'yu bir kez başlatıp durdurun, sonra süreleri bu ölçümlere göre seçin:
+
+- **Yakıt bekleme süresi:** ölçülen gelme süresinin en az 1,3 katı.
+- **Durdu sayılma süresi:** en uzun darbe boşluğunun en az 2 katı. En uzun boşluk Webasto düşük güçteyken ölçülür; ilk ayarı Webasto bir süre düşük güçte çalıştıktan sonra yapın.
+- **Yakıt kesilme süresi:** ölçülen kesilme süresinin rahatça üstünde (çoğu Webasto'da yakıt hemen kesilir).
+
+Ayar ölçülen değere göre kısa kalıyorsa altında öneri satırı çıkar.
+
+> **Arıza sık geliyorsa:**
+> - Başlatmada oluyorsa "Yakıt bekleme süresi"ni uzatın (Webasto'nuzun kızdırma süresi uzun olabilir).
+> - Webasto çalışırken "kendiliğinden durdu" görünüyorsa "Durdu sayılma süresi"ni artırın; pompa düşük güçte seyrek atıyor olabilir.
+> - Webasto kapalıyken kısa süreli "çalışıyor" görünüyorsa (parazit) "En az darbe sayısı"nı ya da "Çalıştı onay süresi"ni artırın.
+> - Servis ekranında yakıt sinyali hiç görünmüyorsa OPTO2 kablosunu kontrol edin.
 
 <br clear="right">
 
@@ -361,6 +366,7 @@ Sayısal ayarlar **−** / **+** düğmeleriyle değiştirilir. Basılı tutarsa
     - Kart en fazla 4 cihaza izin verir.
     - Tanımadığınız bir cihaz görürseniz Wi-Fi şifresini değiştirin.
 - **Servis:**
+    - En üstte **Webasto yakıt pompası** satırı OPTO2 girişini gösterir: yakıt veriliyorsa yeşil ve dakikadaki darbe sayısı, yoksa gri ve son yakıtın ne kadar önce görüldüğü. Kablo bağlantısını denetlemek için kullanın.
     - Dört rölenin ne işe yaradığı ve anlık durumu renkli olarak görünür: yeşil = normal / açık, sarı = geçici işlem (duman beslemesi kesik, Webasto düğmesine basılıyor), kırmızı = siren çalıyor, gri = boşta.
     - Yedek röle (Röle 4) yanındaki düğmeyle açılıp kapatılır; buzzer buradan denenebilir.
 - **Sistem:**
@@ -429,8 +435,9 @@ Bildirim çubuğunda ayrıca küçük, sessiz bir **"KaraVan izleniyor"** bildir
 | Bağlandım ama sayfa açılmıyor | Tarayıcıya `192.168.4.1` yazın. Telefonun "internet yok" sorusuna "bağlı kal" deyin; mobil veriyi kısa süre kapatmak da yardımcı olur |
 | "Kullanıcı adı veya şifre hatalı" | Büyük/küçük harfe dikkat edin. Unuttuysanız BOOT düğmesini 30 sn basılı tutun |
 | Giriş 60 sn kilitlendi | 5 kez yanlış şifre girildi; bir dakika bekleyin |
-| Webasto sık sık "Arıza" veriyor | Arıza ancak iki kontrol de tutmazsa verilir; Webasto'yu ve çıkış sensörünü kontrol edin (sensör Webasto'nun üflediği havayı görmeli). Sorun yoksa Ayarlar > Isıtma > Gelişmiş'teki beklenen ısınma/soğuma değerlerini küçültün |
-| Durum uzun süre "Kontrol ediliyor" | Normaldir; her kontrol turu 3 dakika sürer (Ayarlar > Isıtma > Kontrol turu). Bu sırada Webasto'ya komut gönderilmez |
+| Webasto "başlamadı" arızası veriyor ama aslında çalışıyor | Yakıt sinyali karta ulaşmıyor. Ayarlar > Servis'teki yakıt pompası satırına bakın; Webasto çalışırken "Yakıt yok" görünüyorsa OPTO2 kablosunu ve bağlantı noktasını kontrol edin |
+| Webasto çalışırken durum "Kapalı"ya düşüyor | Yakıt pompası düşük güçte seyrek atıyor olabilir. Ayarlar > Isıtma'daki "En uzun darbe boşluğu"na bakın ve "Durdu sayılma süresi"ni bunun en az 2 katı yapın |
+| Webasto "başlamadı" arızası veriyor, gerçekten de çalışmıyor | Yakıtı, akü voltajını ve Webasto'nun kendi arıza kodunu kontrol edin. Webasto'nun kızdırma süresi uzunsa Yakıt bekleme süresi'ni uzatın |
 | Telefon karta bağlanamıyor, ısıtmayı açmak gerekiyor | Alarm anahtarını 10 sn içinde 6 kez aç-kapa yapın; 2 uzun bip ısıtmanın açıldığını gösterir ([ayrıntılar](#wi-fi-olmadan-ısıtmayı-açıp-kapatmak)) |
 | Webasto ısıtma kapalıyken çalışıyor | Webasto elle açılmış olabilir. Kart ısıtma kapalıyken Webasto'ya komut göndermez; Webasto'yu kendi düğmesinden kapatın |
 | "İç ortam sensörü okunamıyor" | Sensör kablosunu kontrol edin. Bu sırada Webasto otomatik başlatılmaz |
@@ -464,9 +471,10 @@ Bildirim çubuğunda ayrıca küçük, sessiz bir **"KaraVan izleniyor"** bildir
 | Giriş 3 | Hareket sensörü (PIR) |
 | Giriş 4 | Alarm anahtarı |
 | Opto 1 | Duman dedektörü alarm çıkışı (24 V) |
+| Opto 2 | Webasto yakıt pompası / valfi sinyali (çalışma algılama) |
 | Sensör 1 | İç ortam sıcaklık/nem (DHT21) |
-| Sensör 2 | Webasto çıkış sıcaklığı (DHT21) |
+| Sensör 2 | Kullanılmıyor (kart yazılımı 1.6'dan beri) |
 
 ---
 
-*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.5.0*
+*KaraVan kontrol kartı · ESP32-S3 · kart yazılımı 1.6.1*
